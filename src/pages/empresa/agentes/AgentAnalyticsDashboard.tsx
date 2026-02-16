@@ -6,7 +6,7 @@ import {
   Filter, Edit2, Trash2, Save, X, AlertCircle, Database, Zap,
   Signal, DollarSign, BrainCircuit, HeartHandshake, PhoneMissed, Hourglass,
   Server, Wifi, Calendar, FileSpreadsheet, FileJson, FileCog,
-  Info, AlertTriangle, Bug, Upload
+  Info, AlertTriangle, Bug, Upload, ChevronLeft, ChevronRight
 } from 'lucide-react';
 
 // --- 1. DATOS DEL AGENTE ---
@@ -34,6 +34,21 @@ const INITIAL_CONTACTS = [
   { id: 6, name: 'Pedro Pascal', phone: '+52 664 111 2222', status: 'Interesado', lastContact: 'Hoy 09:00', sentiment: 'Neutro', risk: 'Bajo' },
   { id: 7, name: 'Mario Bross', phone: '+52 55 9999 0000', status: 'Pendiente', lastContact: '-', sentiment: null, risk: 'Bajo' },
   { id: 8, name: 'Lucia Méndez', phone: '+52 33 1111 2222', status: 'Buzón', lastContact: 'Hace 1h', sentiment: null, risk: 'Medio' },
+  // Más contactos de ejemplo para probar paginación...
+  { id: 9, name: 'Cliente 9', phone: '+52 111 222 3333', status: 'Pendiente', lastContact: '-', sentiment: null, risk: 'Bajo' },
+  { id: 10, name: 'Cliente 10', phone: '+52 111 222 3334', status: 'Interesado', lastContact: 'Hoy', sentiment: 'Feliz', risk: 'Bajo' },
+  { id: 11, name: 'Cliente 11', phone: '+52 111 222 3335', status: 'Cliente', lastContact: 'Ayer', sentiment: 'Feliz', risk: 'Bajo' },
+  { id: 12, name: 'Cliente 12', phone: '+52 111 222 3336', status: 'No contesta', lastContact: '10 Oct', sentiment: null, risk: 'Medio' },
+  { id: 13, name: 'Cliente 13', phone: '+52 111 222 3337', status: 'Rechazo', lastContact: 'Hace 2h', sentiment: 'Enojado', risk: 'Alto' },
+  { id: 14, name: 'Cliente 14', phone: '+52 111 222 3338', status: 'Buzón', lastContact: 'Hace 3h', sentiment: null, risk: 'Medio' },
+  { id: 15, name: 'Cliente 15', phone: '+52 111 222 3339', status: 'Pendiente', lastContact: '-', sentiment: null, risk: 'Bajo' },
+  { id: 16, name: 'Cliente 16', phone: '+52 111 222 3340', status: 'Interesado', lastContact: 'Hoy', sentiment: 'Neutro', risk: 'Bajo' },
+  { id: 17, name: 'Cliente 17', phone: '+52 111 222 3341', status: 'Cliente', lastContact: 'Ayer', sentiment: 'Feliz', risk: 'Bajo' },
+  { id: 18, name: 'Cliente 18', phone: '+52 111 222 3342', status: 'No contesta', lastContact: '5 Oct', sentiment: null, risk: 'Medio' },
+  { id: 19, name: 'Cliente 19', phone: '+52 111 222 3343', status: 'Rechazo', lastContact: 'Hace 1d', sentiment: 'Neutro', risk: 'Medio' },
+  { id: 20, name: 'Cliente 20', phone: '+52 111 222 3344', status: 'Buzón', lastContact: 'Hace 2d', sentiment: null, risk: 'Bajo' },
+  { id: 21, name: 'Cliente 21', phone: '+52 111 222 3345', status: 'Pendiente', lastContact: '-', sentiment: null, risk: 'Bajo' },
+  { id: 22, name: 'Cliente 22', phone: '+52 111 222 3346', status: 'Interesado', lastContact: 'Hoy', sentiment: 'Feliz', risk: 'Bajo' },
 ];
 
 // --- 3. DATOS DE REPORTES Y LOGS ---
@@ -91,6 +106,10 @@ export const AgentAnalyticsDashboard = ({
   const [importData, setImportData] = useState<any[]>([]);
   const [importRaw, setImportRaw] = useState('');
 
+  // Estados de paginación
+  const [currentPage, setCurrentPage] = useState(1);
+  const itemsPerPage = 20;
+
   // Simulación en Vivo
   const [liveLog, setLiveLog] = useState<{time: string, type: string, msg: string}[]>([]);
   const [currentSentiment, setCurrentSentiment] = useState<'Neutro' | 'Feliz' | 'Enojado'>('Neutro');
@@ -147,6 +166,23 @@ export const AgentAnalyticsDashboard = ({
 
   const currentContacts = getFilteredContacts();
 
+  // Paginación
+  const totalPages = Math.ceil(currentContacts.length / itemsPerPage);
+  const paginatedContacts = currentContacts.slice(
+    (currentPage - 1) * itemsPerPage,
+    currentPage * itemsPerPage
+  );
+
+  // Reiniciar página cuando cambian filtros o búsqueda
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [dbSection, searchTerm]);
+
+  // Reiniciar página cuando se agregan o eliminan contactos (para evitar páginas inválidas)
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [contacts.length]);
+
   // Filtrado de reportes
   const getFilteredReports = () => {
     return REPORT_FILES.filter(file => {
@@ -176,7 +212,11 @@ export const AgentAnalyticsDashboard = ({
     const formData = new FormData(e.target as HTMLFormElement);
     const status = formData.get('status') as string;
     let sentiment = formData.get('sentiment') as string | null;
-    if (status === 'Pendiente' || status === 'No contesta' || status === 'Buzón') sentiment = null;
+    
+    // Si el estado no admite humor, forzar null
+    if (status === 'Pendiente' || status === 'No contesta' || status === 'Buzón') {
+      sentiment = null;
+    }
 
     const newContact = {
       id: editingContact ? editingContact.id : Date.now(),
@@ -200,8 +240,15 @@ export const AgentAnalyticsDashboard = ({
     if(window.confirm('¿Eliminar registro permanentemente?')) setContacts(contacts.filter(c => c.id !== id));
   };
 
-  const openEditModal = (contact: any) => { setEditingContact(contact); setIsContactModalOpen(true); };
-  const closeModal = () => { setIsContactModalOpen(false); setEditingContact(null); };
+  const openEditModal = (contact: any) => { 
+    setEditingContact(contact); 
+    setIsContactModalOpen(true); 
+  };
+  
+  const closeModal = () => { 
+    setIsContactModalOpen(false); 
+    setEditingContact(null); 
+  };
 
   // --- IMPORTAR CSV ---
   const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -329,9 +376,10 @@ export const AgentAnalyticsDashboard = ({
   );
 
   const renderContactsByGroup = () => {
-    const pendingContacts = currentContacts.filter(c => c.status === 'Pendiente');
-    const activeContacts = currentContacts.filter(c => c.status === 'Interesado' || c.status === 'Cliente');
-    const failedContacts = currentContacts.filter(c => c.status === 'No contesta' || c.status === 'Rechazo' || c.status === 'Buzón');
+    // Para la vista 'all', usamos los contactos paginados pero agrupados
+    const pendingContacts = paginatedContacts.filter(c => c.status === 'Pendiente');
+    const activeContacts = paginatedContacts.filter(c => c.status === 'Interesado' || c.status === 'Cliente');
+    const failedContacts = paginatedContacts.filter(c => c.status === 'No contesta' || c.status === 'Rechazo' || c.status === 'Buzón');
 
     return (
       <>
@@ -579,7 +627,7 @@ export const AgentAnalyticsDashboard = ({
                 </div>
                 <div className="flex items-center gap-2">
                   <span className="text-xs bg-white px-2 py-1 rounded-full border border-blue-200 text-blue-600">
-                    {currentCallContact.status === 'En llamada' ? 'En llamada' : currentCallContact.status}
+                    {currentCallContact.status}
                   </span>
                   <span className={`text-xs font-bold px-2 py-1 rounded-full ${
                     currentSentiment === 'Feliz' ? 'bg-emerald-100 text-emerald-700' :
@@ -656,12 +704,40 @@ export const AgentAnalyticsDashboard = ({
                 </thead>
                 <tbody className="text-sm text-slate-700">
                   {currentContacts.length > 0 ? (
-                    dbSection === 'all' ? renderContactsByGroup() : currentContacts.map(contact => renderContactRow(contact))
+                    dbSection === 'all' ? renderContactsByGroup() : paginatedContacts.map(contact => renderContactRow(contact))
                   ) : (
                     <tr><td colSpan={5} className="px-6 py-12 text-center text-slate-400 text-sm">No hay registros en esta sección.</td></tr>
                   )}
                 </tbody>
               </table>
+
+              {/* PAGINACIÓN */}
+              {totalPages > 1 && (
+                <div className="flex items-center justify-between px-6 py-3 border-t border-slate-200 bg-slate-50/50">
+                  <p className="text-xs text-slate-500">
+                    Mostrando {(currentPage - 1) * itemsPerPage + 1} - {Math.min(currentPage * itemsPerPage, currentContacts.length)} de {currentContacts.length} contactos
+                  </p>
+                  <div className="flex gap-2">
+                    <button
+                      onClick={() => setCurrentPage(prev => Math.max(prev - 1, 1))}
+                      disabled={currentPage === 1}
+                      className="p-2 rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed"
+                    >
+                      <ChevronLeft size={16} />
+                    </button>
+                    <span className="px-3 py-2 text-xs font-bold text-slate-700">
+                      Página {currentPage} de {totalPages}
+                    </span>
+                    <button
+                      onClick={() => setCurrentPage(prev => Math.min(prev + 1, totalPages))}
+                      disabled={currentPage === totalPages}
+                      className="p-2 rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed"
+                    >
+                      <ChevronRight size={16} />
+                    </button>
+                  </div>
+                </div>
+              )}
             </div>
           </div>
         )}
@@ -820,25 +896,106 @@ export const AgentAnalyticsDashboard = ({
         )}
       </div>
 
-      {/* MODAL AGREGAR/EDITAR CONTACTO */}
+      {/* MODAL AGREGAR/EDITAR CONTACTO (CORREGIDO) */}
       {isContactModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm animate-in fade-in">
           <div className="bg-white rounded-2xl w-full max-w-md p-6 shadow-2xl relative animate-in zoom-in-95">
             <button onClick={closeModal} className="absolute top-4 right-4 text-slate-400 hover:text-slate-600"><X size={20}/></button>
             <h3 className="text-xl font-black text-slate-900 mb-6">{editingContact ? 'Editar Registro' : 'Nuevo Registro'}</h3>
-            <form onSubmit={handleSaveContact} className="space-y-4">
-              <input name="name" defaultValue={editingContact?.name} required placeholder="Nombre" className="w-full border p-3 rounded-lg text-sm"/>
-              <input name="phone" defaultValue={editingContact?.phone} required placeholder="Teléfono" className="w-full border p-3 rounded-lg text-sm"/>
-              <div className="grid grid-cols-2 gap-4">
-                <select name="status" defaultValue={editingContact?.status} className="w-full border p-3 rounded-lg text-sm">
-                  <option>Pendiente</option><option>Interesado</option><option>Cliente</option><option>No contesta</option><option>Buzón</option><option>Rechazo</option>
-                </select>
-                <select name="sentiment" defaultValue={editingContact?.sentiment || 'Neutro'} className="w-full border p-3 rounded-lg text-sm">
-                  <option>Feliz</option><option>Neutro</option><option>Enojado</option>
-                </select>
-              </div>
-              <button type="submit" className="w-full bg-slate-900 text-white py-3 rounded-xl font-bold text-sm">Guardar</button>
-            </form>
+            
+            {/* Usamos una función autoejecutable para tener estado local dentro del modal */}
+            {(() => {
+              // Estado local para el status seleccionado
+              const [selectedStatus, setSelectedStatus] = useState(editingContact?.status || 'Pendiente');
+              
+              const handleStatusChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
+                setSelectedStatus(e.target.value);
+              };
+
+              return (
+                <form onSubmit={handleSaveContact} className="space-y-4">
+                  <input 
+                    name="name" 
+                    defaultValue={editingContact?.name} 
+                    required 
+                    placeholder="Nombre completo" 
+                    className="w-full border p-3 rounded-lg text-sm focus:ring-2 focus:ring-blue-200 outline-none"
+                  />
+                  <input 
+                    name="phone" 
+                    defaultValue={editingContact?.phone} 
+                    required 
+                    placeholder="Teléfono (ej. +52 55 1234 5678)" 
+                    className="w-full border p-3 rounded-lg text-sm focus:ring-2 focus:ring-blue-200 outline-none"
+                  />
+                  
+                  <div className="grid grid-cols-2 gap-4">
+                    <select 
+                      name="status" 
+                      value={selectedStatus}
+                      onChange={handleStatusChange}
+                      className="w-full border p-3 rounded-lg text-sm focus:ring-2 focus:ring-blue-200 outline-none"
+                    >
+                      <option value="Pendiente">📌 Pendiente</option>
+                      <option value="Interesado">💚 Interesado</option>
+                      <option value="Cliente">🏆 Cliente</option>
+                      <option value="No contesta">📞 No contesta</option>
+                      <option value="Buzón">📢 Buzón</option>
+                      <option value="Rechazo">❌ Rechazo</option>
+                    </select>
+
+                    {/* Campo de humor: solo visible si el estado implica interacción */}
+                    {selectedStatus !== 'Pendiente' && 
+                     selectedStatus !== 'No contesta' && 
+                     selectedStatus !== 'Buzón' && (
+                      
+                      <select 
+                        name="sentiment" 
+                        defaultValue={editingContact?.sentiment || 'Neutro'} 
+                        className="w-full border p-3 rounded-lg text-sm focus:ring-2 focus:ring-blue-200 outline-none"
+                      >
+                        {/* Opciones según el estado */}
+                        {selectedStatus === 'Rechazo' ? (
+                          // Para rechazo, solo opciones negativas/neutras
+                          <>
+                            <option value="Neutro">😐 Neutro</option>
+                            <option value="Enojado">😠 Enojado</option>
+                          </>
+                        ) : (
+                          // Para Interesado/Cliente, todas las opciones
+                          <>
+                            <option value="Feliz">😊 Feliz</option>
+                            <option value="Neutro">😐 Neutro</option>
+                            <option value="Enojado">😠 Enojado</option>
+                          </>
+                        )}
+                      </select>
+                    )}
+                  </div>
+
+                  {/* Mensaje informativo cuando el humor está oculto */}
+                  {(selectedStatus === 'Pendiente' || 
+                    selectedStatus === 'No contesta' || 
+                    selectedStatus === 'Buzón') && (
+                    <div className="text-xs text-slate-500 bg-slate-50 p-2 rounded-lg flex items-center gap-2">
+                      <Info size={14} className="text-blue-500" />
+                      <span>
+                        {selectedStatus === 'Pendiente' && 'No se registra humor hasta que haya una conversación.'}
+                        {selectedStatus === 'No contesta' && 'No hubo contacto, no se puede evaluar humor.'}
+                        {selectedStatus === 'Buzón' && 'Se dejó mensaje, pero sin interacción directa.'}
+                      </span>
+                    </div>
+                  )}
+
+                  <button 
+                    type="submit" 
+                    className="w-full bg-slate-900 text-white py-3 rounded-xl font-bold text-sm hover:bg-slate-800 transition-colors"
+                  >
+                    {editingContact?.id ? 'Actualizar' : 'Guardar'} Contacto
+                  </button>
+                </form>
+              );
+            })()}
           </div>
         </div>
       )}
