@@ -1,0 +1,34 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    color-scheme: light dark;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-public-bg text-public-main font-sans antialiased;
+  }
+
+  h1, h2, h3, h4 {
+    @apply tracking-tighter font-black text-public-main;
+  }
+}
+
+@layer components {
+  /* Scrollbar profesional - ahora compatible con tema azul */
+  ::-webkit-scrollbar {
+    width: 8px;
+  }
+  ::-webkit-scrollbar-track {
+    @apply bg-transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    @apply bg-obsidian-800 rounded-full hover:bg-brand-blue transition-colors duration-200;
+  }
+}
