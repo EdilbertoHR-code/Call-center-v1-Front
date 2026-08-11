@@ -8,6 +8,8 @@
     "types": ["vite/client"],
     "skipLibCheck": true,
 
+    
+
     /* Bundler mode */
     "moduleResolution": "bundler",
     "allowImportingTsExtensions": true,
@@ -22,7 +24,11 @@
     "noUnusedParameters": true,
     "erasableSyntaxOnly": true,
     "noFallthroughCasesInSwitch": true,
-    "noUncheckedSideEffectImports": true
+    "noUncheckedSideEffectImports": true,
+
+    //Quitar depues eso es para que no marque errores de variables no usadas
+    // "noUnusedLocals": false,
+    // "noUnusedParameters": false
   },
   "include": ["src"]
 }

@@ -1,5 +1,5 @@
-import React from 'react';
-import { Zap, BarChart3, Cpu, Globe2, PhoneCall, ShieldCheck } from 'lucide-react';
+
+import { Zap, BarChart3, Cpu, Globe2,  ShieldCheck } from 'lucide-react';
 
 const FeaturesGrid = () => {
   const features = [

@@ -28,3 +28,10 @@ node_modules/
 build/
 dist/
 .DS_Store
+
+
+
+backend/serviceAccountKey.json
+backend/ggh.json
+backend.zip
+.env

@@ -1,39 +1,36 @@
-import React, { useState } from 'react';
-import { UserPlus, Layout, CreditCard, Database, Rocket, ArrowRight, ShieldCheck, Sparkles, Zap, MessageSquareQuote } from 'lucide-react';
+import  { useState } from 'react';
+import { useNavigate } from "react-router-dom";
+import { User, Users, FileText, CheckCircle2, ArrowRight, Sparkles, Zap } from 'lucide-react';
 
 const StepSection = ({ isLoggedIn = false }: { isLoggedIn?: boolean }) => {
   const [hoveredStep, setHoveredStep] = useState<number | null>(null);
+  const navigate = useNavigate();
 
+  // ✨ PASOS REALES DE TU APLICACIÓN ✨
   const steps = [
     {
       id: "01",
-      title: "Registro Base",
-      desc: "Crea tu perfil en segundos y accede al laboratorio de configuración de AgentFlow.",
-      icon: <UserPlus className="w-6 h-6" />,
+      title: "Especialidad",
+      desc: "Elige el molde cognitivo de tu IA (Ventas, Cobranza, Citas) y enséñale las reglas exactas de tu negocio.",
+      icon: <FileText className="w-6 h-6" />,
     },
     {
       id: "02",
-      title: "Simulación Web",
-      desc: "Diseña tu agente y pruébalo en vivo desde tu navegador. Sin tarjetas, sin costo.",
-      icon: <MessageSquareQuote className="w-6 h-6" />, // Icono de conversación web
+      title: "Identidad",
+      desc: "Dale un nombre a tu agente y selecciona entre docenas de voces neuronales con acento local y emociones.",
+      icon: <User className="w-6 h-6" />,
     },
     {
       id: "03",
-      title: "Activación + Bono",
-      desc: "Elige un plan y recibe +20 min de regalo para tus primeras llamadas reales.",
-      icon: <CreditCard className="w-6 h-6" />,
+      title: "Contactos",
+      desc: "Sube tu base de datos o lista de prospectos. La IA inyectará esta información en tiempo real durante la llamada.",
+      icon: <Users className="w-6 h-6" />,
     },
     {
       id: "04",
-      title: "Carga de Datos",
-      desc: "Importa tus prospectos en CSV y asigna tu nuevo número empresarial.",
-      icon: <Database className="w-6 h-6" />,
-    },
-    {
-      id: "05",
-      title: "Despliegue",
-      desc: "Lanza tu operación. Tu IA comenzará a llamar con fluidez humana al instante.",
-      icon: <Rocket className="w-6 h-6" />,
+      title: "Línea & Despliegue",
+      desc: "Asigna un número telefónico empresarial (LADA local) y enciende el interruptor. Tu IA empezará a llamar al instante.",
+      icon: <CheckCircle2 className="w-6 h-6" />,
     }
   ];
 
@@ -44,6 +41,7 @@ const StepSection = ({ isLoggedIn = false }: { isLoggedIn?: boolean }) => {
       
       {/* Destellos de marca */}
       <div className="absolute top-0 left-1/4 w-96 h-96 bg-blue-600/10 blur-[130px] rounded-full pointer-events-none"></div>
+      <div className="absolute bottom-0 right-1/4 w-96 h-96 bg-emerald-600/10 blur-[130px] rounded-full pointer-events-none"></div>
 
       <div className="container mx-auto px-4 relative z-10">
         
@@ -51,25 +49,25 @@ const StepSection = ({ isLoggedIn = false }: { isLoggedIn?: boolean }) => {
         <div className="max-w-4xl mx-auto text-center mb-24 space-y-4">
           <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-blue-600/10 border border-blue-600/20 backdrop-blur-md">
             <Sparkles className="w-4 h-4 text-blue-400 animate-pulse" />
-            <span className="text-[10px] font-bold text-blue-400 uppercase tracking-[0.2em]">Flujo de Implementación</span>
+            <span className="text-[10px] font-bold text-blue-400 uppercase tracking-[0.2em]">Configuración en 4 Pasos</span>
           </div>
-          <h3 className="text-4xl md:text-6xl font-black text-white tracking-tight leading-none">
-            De cero a llamadas reales <br />
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 via-blue-400 to-emerald-400">
-              en cuestión de minutos
+          <h3 className="text-4xl md:text-5xl lg:text-6xl font-black text-white tracking-tight leading-tight">
+            De cero a llamadas masivas <br className="hidden md:block"/>
+            <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-500 via-blue-400 to-emerald-400">
+              en menos de 5 minutos
             </span>
           </h3>
-          <p className="text-slate-400 text-lg lg:text-xl max-w-2xl mx-auto font-medium leading-relaxed">
-            Diseña tu agente gratis, pruébalo en la web y lánzalo al mundo con un bono de bienvenida exclusivo.
+          <p className="text-slate-400 text-lg lg:text-xl max-w-2xl mx-auto font-medium leading-relaxed mt-4">
+            Nuestra consola de despliegue está diseñada para que cualquier persona, sin saber programar, pueda orquestar un Call Center de IA.
           </p>
         </div>
 
-        {/* FLUJO DE PASOS */}
-        <div className="relative grid grid-cols-1 md:grid-cols-3 lg:grid-cols-5 gap-12 lg:gap-6">
+        {/* FLUJO DE PASOS (Ajustado a 4 columnas en Desktop) */}
+        <div className="relative grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 lg:gap-8 max-w-6xl mx-auto">
           
-          {/* LÍNEA DE ENERGÍA */}
-          <div className="hidden lg:block absolute top-14 left-[10%] right-[10%] h-[1px] bg-slate-900 shadow-inner">
-            <div className="absolute inset-0 bg-gradient-to-r from-transparent via-blue-600 to-transparent animate-data-flow"></div>
+          {/* LÍNEA DE ENERGÍA (Desktop) */}
+          <div className="hidden lg:block absolute top-14 left-[12%] right-[12%] h-[2px] bg-slate-800/50 shadow-inner rounded-full overflow-hidden">
+            <div className="absolute inset-0 bg-gradient-to-r from-transparent via-blue-500 to-transparent animate-data-flow"></div>
           </div>
 
           {steps.map((step, i) => (
@@ -80,39 +78,46 @@ const StepSection = ({ isLoggedIn = false }: { isLoggedIn?: boolean }) => {
               className="group relative flex flex-col items-center text-center space-y-6 transition-all duration-500"
             >
               <div className="relative z-10">
-                <div className={`w-28 h-28 rounded-3xl bg-slate-950 border transition-all duration-700 flex items-center justify-center shadow-2xl
+                <div className={`w-28 h-28 rounded-[2rem] bg-[#0B0F19] border transition-all duration-500 flex items-center justify-center shadow-2xl relative overflow-hidden
                   ${hoveredStep === i 
-                    ? 'border-blue-600 shadow-blue-600/20 -translate-y-3 scale-110' 
-                    : 'border-slate-800'
+                    ? 'border-blue-500 shadow-[0_0_40px_rgba(59,130,246,0.3)] -translate-y-2 scale-105' 
+                    : 'border-slate-800 hover:border-slate-700'
                   }
                 `}>
-                  <div className={`transition-all duration-500 ${
-                    hoveredStep === i ? 'text-white' : 'text-slate-500'
+                  {/* Resplandor interno en hover */}
+                  {hoveredStep === i && (
+                    <div className="absolute inset-0 bg-blue-500/10 blur-xl animate-pulse"></div>
+                  )}
+
+                  <div className={`relative z-10 transition-all duration-500 ${
+                    hoveredStep === i ? 'text-white scale-110' : 'text-slate-500'
                   }`}>
                     {step.icon}
                   </div>
                   
                   {/* Badge de Step ID */}
-                  <div className="absolute -bottom-2 -right-2 w-8 h-8 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-center text-[11px] font-black text-blue-500 group-hover:border-blue-500 transition-all shadow-lg">
+                  <div className={`absolute bottom-2 right-2 w-8 h-8 rounded-xl bg-slate-900 border flex items-center justify-center text-[10px] font-black transition-all shadow-lg
+                    ${hoveredStep === i ? 'border-blue-500 text-blue-400' : 'border-slate-800 text-slate-600'}`}>
                     {step.id}
                   </div>
                 </div>
               </div>
 
-              <div className="space-y-2.5 px-2 relative z-10">
+              <div className="space-y-3 px-2 relative z-10">
                 <h4 className={`text-xl font-black tracking-tight transition-colors duration-300 ${
                   hoveredStep === i ? 'text-white' : 'text-slate-200'
                 }`}>
                   {step.title}
                 </h4>
-                <p className="text-slate-500 text-[13px] leading-relaxed max-w-[190px] mx-auto group-hover:text-slate-300 transition-colors">
+                <p className="text-slate-500 text-[13px] leading-relaxed max-w-[220px] mx-auto group-hover:text-slate-300 transition-colors">
                   {step.desc}
                 </p>
               </div>
 
-              {i < 4 && (
-                <div className="lg:hidden text-slate-800 py-6">
-                  <ArrowRight className="w-8 h-8 rotate-90 opacity-10" />
+              {/* Flecha indicadora en móvil */}
+              {i < 3 && (
+                <div className="lg:hidden text-slate-800 py-4">
+                  <ArrowRight className="w-8 h-8 rotate-90 opacity-20" />
                 </div>
               )}
             </div>
@@ -122,27 +127,21 @@ const StepSection = ({ isLoggedIn = false }: { isLoggedIn?: boolean }) => {
         {/* CTA ÁREA */}
         <div className="mt-28 text-center">
           <div className="inline-block relative group">
-            <div className="absolute -inset-1 bg-gradient-to-r from-blue-600 via-blue-400 to-emerald-400 rounded-full blur opacity-20 group-hover:opacity-60 transition duration-1000"></div>
+            {/* Brillo del botón */}
+            <div className="absolute -inset-1 bg-gradient-to-r from-blue-600 via-blue-400 to-emerald-400 rounded-full blur opacity-30 group-hover:opacity-70 transition duration-1000"></div>
             
-            <button className="relative px-14 py-5 rounded-full bg-blue-600 text-white font-black text-base transition-all transform hover:scale-105 active:scale-95 flex items-center justify-center gap-4 shadow-2xl hover:bg-blue-700">
-              {isLoggedIn ? "Ir a mi Panel de Control" : "Crear mi Agente Gratis"}
-              <div className="w-8 h-8 rounded-lg bg-white/10 flex items-center justify-center">
-                <Zap className="w-5 h-5 fill-current text-blue-200" />
+            <button 
+              className="relative px-10 md:px-14 py-5 rounded-full bg-slate-900 text-white font-black text-sm md:text-base transition-all transform hover:scale-105 active:scale-95 flex items-center justify-center gap-4 shadow-2xl border border-white/10 hover:border-white/20"
+              onClick={() => navigate('/sign-in')}
+            >
+              {isLoggedIn ? "Ir a mi Consola de Despliegue" : "Crear mi Primer Agente"}
+              <div className="w-8 h-8 rounded-full bg-blue-600 flex items-center justify-center shadow-inner">
+                <Zap className="w-4 h-4 text-white" />
               </div>
             </button>
           </div>
           
-          {!isLoggedIn && (
-            <div className="mt-10 space-y-3">
-              <p className="text-slate-400 text-xs font-bold uppercase tracking-[0.25em] flex items-center justify-center gap-2">
-                <ShieldCheck className="w-4 h-4 text-emerald-500" />
-                Bono de +20 minutos incluido al activar
-              </p>
-              <p className="text-slate-600 text-[10px] max-w-sm mx-auto leading-relaxed italic">
-                * La simulación web es ilimitada y gratuita. El bono de minutos se aplica automáticamente en tu primera contratación de cualquier plan.
-              </p>
-            </div>
-          )}
+        
         </div>
 
       </div>
@@ -155,10 +154,10 @@ const StepSection = ({ isLoggedIn = false }: { isLoggedIn?: boolean }) => {
           100% { transform: translateX(100%); opacity: 0; }
         }
         .animate-data-flow {
-          animation: data-flow 4s infinite cubic-bezier(0.4, 0, 0.2, 1);
-          width: 35%;
+          animation: data-flow 3s infinite cubic-bezier(0.4, 0, 0.2, 1);
+          width: 40%;
           height: 100%;
-          background: linear-gradient(90deg, transparent, #2563EB, #60A5FA, transparent);
+          background: linear-gradient(90deg, transparent, #3B82F6, #60A5FA, transparent);
         }
       `}</style>
     </section>

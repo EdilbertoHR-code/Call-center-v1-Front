@@ -1,20 +1,22 @@
 import { useState, useEffect } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Link} from 'react-router-dom';
 import { 
   Menu, X, ArrowRight, ChevronDown, 
-  TrendingUp, Zap, Phone, 
-  Bot, BarChart3, Users, Globe, ShieldCheck
+  TrendingUp, Phone, 
+  Bot, BarChart3, Globe, ShieldCheck,Sparkles
 } from 'lucide-react';
+import {api} from '../config/api'
 
-// Importamos TU componente Button
+
 import { Button } from '../components/ui/Button'; 
 
 export const PublicHeader = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-
-  const location = useLocation();
-  const navigate = useNavigate();
+  const [appConfig, setAppConfig] = useState({
+    title: 'CALL CENTER IA', 
+    logoUrl: null as string | null 
+  });
 
 
   useEffect(() => {
@@ -23,26 +25,25 @@ export const PublicHeader = () => {
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  const handleScrollToPrices = () => {
-   
-    if (location.pathname === '/') {
-      const section = document.getElementById('planes');
-      if (section) {
-        section.scrollIntoView({ behavior: 'smooth' });
-      }
-    } else {
-      
-      navigate('/#planes');
-      
-      setTimeout(() => {
-        const section = document.getElementById('planes');
-        if (section) {
-          section.scrollIntoView({ behavior: 'smooth' });
+
+  useEffect(() => {
+    const fetchBranding = async () => {
+      try {
+        const res = await api.get('/header/branding'); 
+        if (res.data?.success && res.data?.data) {
+          setAppConfig({
+            title: res.data.data.title || 'CALL CENTER IA',
+            logoUrl: res.data.data.logoUrl || null
+          });
         }
-      }, 100);
-    }
-    setIsMenuOpen(false); 
-  };
+      } catch (error) {
+        console.warn('⚠️ No se pudo obtener el branding del backend, usando defaults.');
+      }
+    };
+    fetchBranding();
+  }, []);
+
+
 
  
   const navSections = [
@@ -101,18 +102,24 @@ export const PublicHeader = () => {
         <div className="mx-auto flex max-w-7xl items-center justify-between px-6 md:px-12">
           
           {/* --- LOGO --- */}
-          <Link to="/" className="flex items-center gap-3 group z-[120]">
+        <Link to="/" className="flex items-center gap-3 group z-[120]">
             <div className="relative">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-600 shadow-lg shadow-blue-600/20 transition-all group-hover:scale-105">
-                <Bot className="text-white" size={22} strokeWidth={2.5} />
+              {/* 🔥 CORRECCIÓN AQUÍ: Pinta la imagen si existe, si no, pinta el Bot */}
+              <div className="flex h-10 w-10 overflow-hidden items-center justify-center rounded-xl bg-blue-600 shadow-lg shadow-blue-600/20 transition-all group-hover:scale-105">
+                {appConfig.logoUrl ? (
+                  <img src={appConfig.logoUrl} alt="Logo" className="h-full w-full object-cover" />
+                ) : (
+                  <Bot className="text-white" size={22} strokeWidth={2.5} />
+                )}
               </div>
               <div className="absolute -right-1 -top-1 flex h-3.5 w-3.5 items-center justify-center rounded-full bg-white">
                 <div className="h-2 w-2 animate-pulse rounded-full bg-emerald-500" />
               </div>
             </div>
             <div className="flex flex-col">
+              {/* 🔥 CORRECCIÓN AQUÍ: Pinta el título dinámico */}
               <span className={`text-xl font-black uppercase tracking-tighter leading-none ${scrolled ? 'text-slate-900' : 'text-slate-900'}`}>
-                AgentFlow
+                {appConfig.title}
               </span>
               <span className="text-[9px] font-bold uppercase tracking-[0.2em] text-blue-600 mt-0.5">
                 Enterprise AI
@@ -149,12 +156,12 @@ export const PublicHeader = () => {
                   </div>
                 </div>
               ))}
-             <button 
-                onClick={handleScrollToPrices}
-                className="text-[11px] font-bold uppercase tracking-widest text-slate-500 hover:text-blue-600 transition-colors bg-transparent border-none cursor-pointer"
+            <Link 
+                to="/demo" 
+                className="text-[11px] font-black uppercase tracking-widest text-blue-600 hover:text-indigo-600 transition-colors flex items-center gap-1"
               >
-                Precios
-              </button>
+                <Sparkles size={14} /> DEMO EN VIVO
+              </Link>
             </div>
 
             <div className="h-6 w-px bg-slate-200 mx-2" />
@@ -243,19 +250,19 @@ export const PublicHeader = () => {
           </div>
 
           <div className="p-6 bg-slate-50 border-t border-slate-100 space-y-3">
-             <Link to="/sign-in" className="block" onClick={() => setIsMenuOpen(false)}>
+             {/* <Link to="/sign-in" className="block" onClick={() => setIsMenuOpen(false)}>
                <Button variant="outline" className="w-full justify-center bg-white border-slate-200 text-slate-700 hover:bg-slate-50 py-6 rounded-xl text-xs font-bold uppercase tracking-wider">
                  Ingresar
                </Button>
-             </Link>
+             </Link> */}
              
-             <Link to="/sign-up" className="block" onClick={() => setIsMenuOpen(false)}>
+             {/* <Link to="/sign-up" className="block" onClick={() => setIsMenuOpen(false)}>
                <Button 
                  className="w-full justify-center bg-gradient-to-r from-blue-600 to-blue-400 hover:from-blue-700 hover:to-blue-600 text-white border-none shadow-lg shadow-blue-600/20 py-6 rounded-xl text-xs font-black uppercase tracking-wider"
                >
                  Prueba Gratis
                </Button>
-             </Link>
+             </Link> */}
           </div>
 
         </div>

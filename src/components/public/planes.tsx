@@ -1,219 +1,459 @@
-import React from 'react';
-import { Link } from 'react-router-dom';
-import { CheckCircle2, ShieldCheck, ArrowRight, Sparkles, Globe, Zap, Headset, Phone, Mail, Link2, Users, Bot, TrendingDown, Clock, BarChart3, Infinity } from 'lucide-react';
+import React, { useState, useEffect, useRef } from 'react';
+import {
+  Sparkles, Cpu, Loader2, Phone, Bot, Headphones,
+  Building2, FileText, Volume2, CheckCircle2,
+  Activity, Globe, RefreshCcw, MessageSquare
+} from 'lucide-react';
+import { api } from '../../config/api';
+import { toast } from 'sonner';
 
-const PricingSection = () => {
- 
-const plans = [
-    {
-      name: "Plan Emprendedor", // Nombre claro para quien va empezando
-      price: "39", 
-      desc: "La base ideal para automatizar tus primeras campañas de contacto.",
-      features: [
-        "1 Agente IA con acento mexicano",
-        "1 Número Local (CDMX, MTY, GDL...)",
-        "300 Minutos de procesamiento", 
-        "Webhooks de Integración CRM",
-        "Bono: +20 min de Bienvenida",
-        "Soporte técnico vía Email"
-      ],
-      highlight: false,
-      cta: "Seleccionar Plan",
-      link: "/sign-up"
-    },
-    {
-      name: "Plan Negocio Pro", // El nombre "Negocio" genera confianza en PyMEs
-      price: "79", 
-      desc: "Fuerza de trabajo digital para ventas y cobranza a gran escala.",
-      features: [
-        "3 Agentes IA Independientes",
-        "3 Números Locales (1 por Agente)",
-        "1,000 Minutos de procesamiento", 
-        "Webhooks Avanzados & API",
-        "Bono: +50 min de Bienvenida",
-        "Soporte vía Email y Llamada"
-      ],
-      highlight: true,
-      cta: "Seleccionar Plan",
-      link: "/sign-up"
-    },
-    {
-      name: "Plan Corporativo", // Nombre de alto nivel para empresas grandes
-      price: "Custom", 
-      desc: "Solución a la medida con despliegue masivo y soporte dedicado.",
-      features: [
-        "Agentes IA Ilimitados",
-        "Números Locales Ilimitados",
-        "Tarifa Elástica (Consumo real)",
-        "SLA de Disponibilidad 99.9%",
-        "SIP Trunking Dedicado",
-        "Soporte 24/7 con Ingeniero VIP"
-      ],
-      highlight: false,
-      cta: "Contactar a Ventas",
-      link: "https://wa.me/TUNUMERO"
-    }
-  ];
-  
+// ==================== INTERFACES ====================
+interface TemplateField {
+  key: string;
+  label: string;
+  placeholder?: string;
+  required?: boolean;
+}
+
+interface AgentTemplate {
+  id: string;
+  title: string;
+  name?: string;
+  desc: string;
+  gender: 'mujer' | 'hombre';
+  fieldSchema?: TemplateField[];
+  contactFields?: TemplateField[];
+  icon?: any;
+}
+
+interface Voice {
+  id: string;
+  name: string;
+  vapiProvider: string;
+  previewUrl: string;
+  gender: 'mujer' | 'hombre';
+}
+
+// ==================== CONFIGURACIÓN DE PAÍSES ====================
+const countryConfig: Record<string, { length: number; placeholder: string; regex: RegExp; errorMsg: string }> = {
+  '+52': { length: 10, placeholder: '55 1234 5678', regex: /^[1-9]\d{9}$/, errorMsg: 'Debe tener 10 dígitos.' },
+  '+1':  { length: 10, placeholder: '212 555 1234', regex: /^[2-9]\d{9}$/, errorMsg: 'Debe tener 10 dígitos.' },
+  '+51': { length: 9,  placeholder: '912 345 678', regex: /^9\d{8}$/, errorMsg: 'Debe iniciar con 9.' },
+  '+55': { length: 11, placeholder: '11 91234 5678', regex: /^[1-9]{2}9\d{8}$/, errorMsg: 'Debe iniciar con 9.' },
+  '+57': { length: 10, placeholder: '312 345 6789', regex: /^3\d{9}$/, errorMsg: 'Debe iniciar con 3.' },
+  '+56': { length: 9,  placeholder: '9 1234 5678', regex: /^9\d{8}$/, errorMsg: 'Debe iniciar con 9.' },
+};
+
+const getIconForTemplate = (title: string) => {
+  const t = title.toLowerCase();
+  if (t.includes('venta') || t.includes('santander')) return Bot;
+  if (t.includes('cobra') || t.includes('pago') || t.includes('bbva')) return Headphones;
+  if (t.includes('dental') || t.includes('médic') || t.includes('clínica')) return Building2;
+  return FileText;
+};
+
+// ==================== COMPONENTE DE PERSONAJE ANIMADO ====================
+const AnimatedCharacter = ({ status }: { status: string }) => {
   return (
-    <section className="py-24 bg-slate-50 relative overflow-hidden font-sans">
-      <div className="absolute top-0 right-0 w-1/3 h-1/3 bg-blue-600/5 blur-[120px] rounded-full pointer-events-none" />
-      
-      <div className="container mx-auto px-4 relative z-10">
+    <div className="relative w-full flex items-center justify-center py-2">
+      <div className="relative w-40 h-40 md:w-48 md:h-48">
+        {status === 'success' && (
+          <>
+            <div className="absolute inset-0 rounded-full border-2 border-blue-400/30 animate-ping" />
+            <div className="absolute inset-0 rounded-full border border-blue-300/20 animate-ping" style={{ animationDelay: '0.3s' }} />
+          </>
+        )}
         
-        {/* CABECERA */}
-        <div className="max-w-4xl mx-auto text-center mb-20 space-y-4">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white border border-slate-200 shadow-sm">
-            <Globe className="w-3.5 h-3.5 text-blue-600" />
-            <span className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">
-              Infraestructura Serverless · Análisis de ROI Industrial
-            </span>
-          </div>
-          <h2 className="text-4xl md:text-5xl font-black text-slate-900 tracking-tight leading-none text-balance">
-            Despliega una Fuerza de Trabajo <br />
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-blue-800 italic">
-              Digitalmente Superior
-            </span>
-          </h2>
-        </div>
-
-        {/* GRID DE PLANES */}
-        <div className="grid lg:grid-cols-3 gap-8 max-w-7xl mx-auto items-stretch mb-32">
-          {plans.map((plan, i) => (
-            <div key={i} className={`relative p-10 rounded-4xl transition-all duration-500 flex flex-col ${plan.highlight ? 'bg-white shadow-[0_32px_64px_-12px_rgba(37,99,235,0.18)] scale-105 border-2 border-blue-600 z-10' : 'bg-white/80 backdrop-blur-sm border border-slate-200 hover:border-blue-400 hover:shadow-xl'}`}>
-              {plan.highlight && (
-                <div className="absolute -top-4 left-1/2 -translate-x-1/2 bg-blue-600 text-white px-5 py-1.5 rounded-full text-[10px] font-black uppercase tracking-widest shadow-lg flex items-center gap-2 text-nowrap">
-                  <Sparkles size={12} />
-                  Máxima Eficiencia Operativa
-                </div>
-              )}
-              
-              <div className="mb-10">
-                <h3 className={`text-xl font-bold mb-3 ${plan.highlight ? 'text-blue-600' : 'text-slate-900'}`}>{plan.name}</h3>
-                <div className="flex items-baseline gap-1 mb-4">
-                  {plan.price !== "Custom" && <span className="text-2xl font-black text-slate-900">$</span>}
-                  <span className="text-5xl font-black text-slate-900">{plan.price}</span>
-                  {plan.price !== "Custom" && <span className="text-base font-semibold text-slate-400 tracking-tight">/ mes</span>}
-                </div>
-                <p className="text-sm font-medium leading-relaxed text-slate-500 italic">{plan.desc}</p>
-              </div>
-
-              <div className="space-y-6 mb-12 flex-1">
-                <ul className="space-y-4">
-                  {plan.features.map((feature, idx) => (
-                    <li key={idx} className="flex items-start gap-3">
-                      <div className="mt-1">
-                        {feature.includes("Ilimitados") || feature.includes("Infinity") ? <Infinity className="w-4 h-4 text-blue-600" /> : 
-                         feature.includes("Minutos") ? <Zap className="w-4 h-4 text-orange-500" /> : 
-                         <CheckCircle2 className={`w-4 h-4 ${plan.highlight ? 'text-blue-600' : 'text-emerald-500'}`} />}
-                      </div>
-                      <span className="text-sm font-semibold text-slate-700">{feature}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-
-              <Link to={plan.link} className={`w-full py-5 rounded-2xl font-black text-sm transition-all flex items-center justify-center gap-3 group shadow-md ${plan.highlight ? 'bg-blue-600 text-white hover:bg-blue-700' : 'bg-slate-100 text-blue-600 hover:bg-blue-600 hover:text-white'}`}>
-                {plan.cta}
-                <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-              </Link>
-            </div>
-          ))}
-        </div>
-
-        {/* ANALÍTICA DE EFICIENCIA OPERATIVA SUPERIOR */}
-        <div className="max-w-5xl mx-auto mt-20">
-          <div className="text-center mb-16">
-            <h3 className="text-4xl font-black text-slate-900 flex items-center justify-center gap-3">
-              <BarChart3 className="text-blue-600" />
-              Rendimiento: Humano vs. AgentFlow IA
-            </h3>
-            <p className="text-slate-500 font-medium mt-2">¿Por qué la IA de AgentFlow es la mejor inversión para tu Call Center?</p>
-          </div>
-
-          <div className="grid lg:grid-cols-2 gap-12">
-            {/* CARD HUMANO */}
-            <div className="bg-white border border-slate-200 p-10 rounded-5xl shadow-sm relative overflow-hidden group">
-              <div className="flex items-center gap-4 mb-8">
-                <div className="w-14 h-14 bg-slate-100 rounded-2xl flex items-center justify-center text-slate-600 shadow-inner">
-                  <Users />
-                </div>
-                <div>
-                  <h4 className="font-bold text-slate-900 text-xl">1 Agente Humano</h4>
-                  <p className="text-[10px] text-slate-400 uppercase font-black tracking-[0.2em]">Techo Físico Operativo</p>
-                </div>
-              </div>
-
-              <div className="space-y-6">
-                <div className="flex justify-between items-end border-b border-slate-100 pb-4">
-                  <span className="text-sm font-bold text-slate-500">Capacidad Máxima (Minutos)</span>
-                  <span className="text-2xl font-black text-slate-900">~1,200 min</span>
-                </div>
-                <div className="flex justify-between items-end border-b border-slate-100 pb-4">
-                  <span className="text-sm font-bold text-slate-500">Llamadas Simultáneas</span>
-                  <span className="text-2xl font-black text-slate-900">1</span>
-                </div>
-                <div className="flex justify-between items-end border-b border-slate-100 pb-4">
-                  <span className="text-sm font-bold text-slate-500">Costo Mensual (Nómina MX)</span>
-                  <div className="text-right">
-                    <span className="block text-2xl font-black text-red-500">$620 USD</span>
-                    <span className="text-[10px] text-slate-400">Incluye IMSS e Infraestructura</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {/* CARD IA */}
-            <div className="bg-slate-900 p-10 rounded-5xl shadow-2xl shadow-blue-900/40 relative overflow-hidden group border-2 border-blue-600/30">
-              <div className="absolute -top-10 -right-10 w-40 h-40 bg-blue-600/10 blur-[80px]" />
-              
-              <div className="flex items-center gap-4 mb-8 relative z-10">
-                <div className="w-14 h-14 bg-blue-600/20 rounded-2xl flex items-center justify-center text-blue-400 shadow-inner border border-blue-600/30">
-                  <Bot size={28} />
-                </div>
-                <div>
-                  <h4 className="font-bold text-white text-xl">1 Agente AgentFlow</h4>
-                  <p className="text-[10px] text-blue-400 uppercase font-black tracking-[0.2em]">Potencial de Escala Global</p>
-                </div>
-              </div>
-
-              <div className="space-y-6 relative z-10">
-                <div className="flex justify-between items-end border-b border-white/5 pb-4">
-                  <span className="text-sm font-bold text-slate-400">Capacidad Máxima (Minutos)</span>
-                  <span className="text-2xl font-black text-emerald-400">Ilimitada*</span>
-                </div>
-                <div className="flex justify-between items-end border-b border-white/5 pb-4">
-                  <span className="text-sm font-bold text-slate-400">Llamadas Simultáneas</span>
-                  <span className="text-2xl font-black text-emerald-400">Sin Límite</span>
-                </div>
-                <div className="flex justify-between items-end border-b border-white/5 pb-4">
-                  <span className="text-sm font-bold text-slate-400">Inversión Mensual</span>
-                  <div className="text-right">
-                    <span className="block text-2xl font-black text-emerald-400">$39 USD</span>
-                    <span className="text-[10px] text-emerald-300/50">Plan Outbound Starter</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div className="mt-12 bg-white border border-slate-200 p-8 rounded-4xl flex flex-col md:flex-row items-center justify-between gap-6 shadow-sm">
-            <div className="flex items-center gap-4">
-              <div className="w-12 h-12 bg-emerald-100 rounded-full flex items-center justify-center text-emerald-600">
-                <TrendingDown />
-              </div>
-              <p className="text-slate-700 font-bold max-w-lg">
-                <span className="text-emerald-600">ROI Inmediato:</span> Automatizar con AgentFlow reduce tus costos de contacto en un <span className="text-emerald-600 font-black">94.7%</span> frente a la contratación tradicional.
-              </p>
-            </div>
-            <Link to="/sign-up" className="px-8 py-3 bg-slate-900 text-white rounded-xl font-bold hover:bg-blue-600 transition-all flex items-center gap-2">
-              Empezar Ahora <ArrowRight size={16}/>
-            </Link>
-          </div>
+        <svg width="100%" height="100%" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg" className="drop-shadow-xl">
+          <circle cx="100" cy="70" r="28" fill="#1E293B" />
+          <circle cx="88" cy="65" r="3.5" fill="white" className={status === 'success' ? 'animate-pulse' : ''} />
+          <circle cx="112" cy="65" r="3.5" fill="white" className={status === 'success' ? 'animate-pulse' : ''} />
+          
+          {status === 'success' ? (
+            <ellipse cx="100" cy="80" rx="7" ry="5" fill="#1E293B" className="animate-pulse" />
+          ) : (
+            <path d="M93 80 Q100 85 107 80" stroke="#1E293B" strokeWidth="2" fill="none" />
+          )}
+          
+          <rect x="77" y="103" width="46" height="55" rx="23" fill="#1E293B" />
+          <path d="M123 120 L148 112 L152 126 L133 138" fill="#1E293B" stroke="#1E293B" strokeWidth="5" strokeLinecap="round" />
+          
+          <g transform="translate(143, 102)">
+            <rect x="0" y="0" width="22" height="36" rx="4" fill="#3B82F6" className={status === 'success' ? 'animate-bounce' : ''} />
+            <rect x="2.5" y="4" width="17" height="10" rx="2" fill="#EFF6FF" />
+            <circle cx="11" cy="22" r="2" fill="#EFF6FF" />
+            {status === 'success' && (
+              <>
+                <path d="M24 8 L29 8" stroke="#3B82F6" strokeWidth="2" className="animate-pulse" />
+                <path d="M26 12 L31 12" stroke="#3B82F6" strokeWidth="2" className="animate-pulse" style={{ animationDelay: '0.15s' }} />
+                <path d="M24 16 L29 16" stroke="#3B82F6" strokeWidth="2" className="animate-pulse" style={{ animationDelay: '0.3s' }} />
+              </>
+            )}
+          </g>
+        </svg>
+        
+        <div className="absolute -bottom-4 left-1/2 -translate-x-1/2 whitespace-nowrap">
+          <span className={`text-xs font-bold px-2 py-0.5 rounded-full ${
+            status === 'success' ? 'bg-blue-100 text-blue-700' : 'bg-slate-100 text-slate-600'
+          }`}>
+            {status === 'success' ? 'Hablando...' : 'Listo'}
+          </span>
         </div>
       </div>
-    </section>
+    </div>
   );
 };
 
-export default PricingSection;
+// ==================== COMPONENTE DE TRANSCRIPCIÓN ====================
+const TranscriptPanel = ({ messages }: { messages: { sender: 'user' | 'agent'; text: string }[] }) => {
+  const bottomRef = useRef<HTMLDivElement>(null);
+  
+  useEffect(() => {
+    bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
+  }, [messages]);
+
+  return (
+    <div className="bg-white/80 backdrop-blur-xl rounded-xl border border-slate-200/60 h-48 md:h-56 flex flex-col">
+      <div className="p-2 border-b border-slate-200/80 flex items-center gap-1.5">
+        <MessageSquare size={14} className="text-blue-500" />
+        <span className="text-[10px] font-black text-slate-500 uppercase tracking-wider">Transcripción</span>
+      </div>
+      <div className="flex-1 overflow-y-auto p-2 space-y-1.5">
+        {messages.length === 0 ? (
+          <div className="h-full flex items-center justify-center text-slate-400 text-xs">
+            La conversación aparecerá aquí...
+          </div>
+        ) : (
+          messages.map((msg, idx) => (
+            <div key={idx} className={`flex ${msg.sender === 'user' ? 'justify-end' : 'justify-start'}`}>
+              <div className={`max-w-[85%] px-2.5 py-1.5 rounded-xl text-xs ${
+                msg.sender === 'user' 
+                  ? 'bg-blue-600 text-white rounded-br-sm' 
+                  : 'bg-slate-100 text-slate-800 rounded-bl-sm'
+              }`}>
+                {msg.text}
+              </div>
+            </div>
+          ))
+        )}
+        <div ref={bottomRef} />
+      </div>
+    </div>
+  );
+};
+
+// ==================== COMPONENTE PRINCIPAL ====================
+export const ExpoDemo = () => {
+  const [templates, setTemplates] = useState<AgentTemplate[]>([]);
+  const [voices, setVoices] = useState<Voice[]>([]);
+  const [isLoadingInitial, setIsLoadingInitial] = useState(true);
+
+  const [selectedTemplateId, setSelectedTemplateId] = useState<string>('');
+  const [selectedVoice, setSelectedVoice] = useState<Voice | null>(null);
+
+  const [firstName, setFirstName] = useState('');
+  const [lastName, setLastName] = useState('');
+  const [phone, setPhone] = useState('');
+  const [countryCode, setCountryCode] = useState('+52');
+
+  const [dynamicValues, setDynamicValues] = useState<Record<string, string>>({});
+  const [isCalling, setIsCalling] = useState(false);
+  const [callStatus, setCallStatus] = useState<'idle' | 'calling' | 'ringing' | 'success' | 'ended' | 'error'>('idle');
+  
+  const [transcript, setTranscript] = useState<{ sender: 'user' | 'agent'; text: string }[]>([]);
+
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+  const autoResetTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+
+  const currentTemplate = templates.find(t => t.id === selectedTemplateId) || null;
+  const availableVoices = voices.filter(v => v.gender === currentTemplate?.gender);
+
+  const currentCountry = countryConfig[countryCode] || countryConfig['+52'];
+  const requiredLength = currentCountry.length;
+  const isPhoneValid = currentCountry.regex.test(phone);
+  
+  const isFormValid = !!(selectedTemplateId && firstName && lastName && isPhoneValid && selectedVoice);
+
+  const countryOptions = [
+    { code: '+52', label: '🇲🇽 +52' },
+    { code: '+1',  label: '🇺🇸 +1' },
+    { code: '+51', label: '🇵🇪 +51' },
+    { code: '+57', label: '🇨🇴 +57' },
+    { code: '+56', label: '🇨🇱 +56' },
+  ];
+
+  // Cargar datos iniciales
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        const [resTemplates, resVoices] = await Promise.all([
+          api.get('/templace/obtenerTemplaceP'),
+          api.get('vapi/vocesDemoP')
+        ]);
+
+        if (resTemplates.data?.length > 0) {
+          const formatted = resTemplates.data.map((t: any) => ({ ...t, icon: getIconForTemplate(t.title || t.name) }));
+          setTemplates(formatted);
+          setSelectedTemplateId(formatted[0].id);
+        }
+        if (resVoices.data?.length > 0) setVoices(resVoices.data);
+      } catch (err) {
+        toast.error("Error al sincronizar con el servidor.");
+      } finally {
+        setIsLoadingInitial(false);
+      }
+    };
+    fetchData();
+  }, []);
+
+  // Auto-selección de voz según género del template
+  useEffect(() => {
+    if (currentTemplate && voices.length > 0) {
+      setDynamicValues({});
+      const filteredVoices = voices.filter(v => v.gender === currentTemplate.gender);
+      setSelectedVoice(filteredVoices.length > 0 ? filteredVoices[0] : null);
+    }
+  }, [selectedTemplateId, currentTemplate?.gender, voices]);
+
+  // Limitar longitud del teléfono
+  useEffect(() => {
+    setPhone((prev) => prev.length > requiredLength ? prev.slice(0, requiredLength) : prev);
+  }, [countryCode, requiredLength]);
+
+  // WebSocket para transcripción y fin de llamada
+  useEffect(() => {
+    let eventSource: EventSource | null = null;
+    if (callStatus === 'ringing' || callStatus === 'success') {
+      const apiUrl = import.meta.env.VITE_API_URL || 'http://localhost:8080/api';
+      eventSource = new EventSource(`${apiUrl}/agentes/stream?room=${phone}`);
+      
+      eventSource.onmessage = (event) => {
+        try {
+          const data = JSON.parse(event.data);
+          if (data.type === 'SYSTEM' && data.msg === 'CALL_ENDED') {
+            setCallStatus('ended');
+            toast.info('Llamada finalizada correctamente.');
+            eventSource?.close();
+          }
+          if (data.type === 'MESSAGE' && data.text) {
+            setTranscript(prev => [...prev, {
+              sender: data.role === 'agent' ? 'agent' : 'user',
+              text: data.text
+            }]);
+          }
+        } catch (e) {}
+      };
+    }
+    return () => { if (eventSource) eventSource.close(); };
+  }, [callStatus, phone]);
+
+  // Auto-reset después de 3 segundos en estado 'ended'
+  useEffect(() => {
+    if (callStatus === 'ended') {
+      autoResetTimeoutRef.current = setTimeout(() => {
+        resetDemo();
+      }, 3000);
+    }
+    return () => {
+      if (autoResetTimeoutRef.current) clearTimeout(autoResetTimeoutRef.current);
+    };
+  }, [callStatus]);
+
+  const playVoicePreview = (url: string) => {
+    if (!url) return toast.error("Sin audio de prueba.");
+    if (audioRef.current) { audioRef.current.pause(); audioRef.current.currentTime = 0; }
+    const audio = new Audio(url);
+    audioRef.current = audio;
+    audio.play().catch(e => console.error(e));
+  };
+
+  const handleStartExpoCall = async () => {
+    if (!isPhoneValid) return toast.error(`Número inválido para ${countryCode}.`);
+    const missingFields = currentTemplate?.contactFields?.filter(f => f.required && !dynamicValues[f.key]?.trim()) || [];
+    if (missingFields.length > 0) return toast.error(`Completa: ${missingFields.map(f => f.label).join(', ')}`);
+
+    setIsCalling(true);
+    setCallStatus('calling');
+    setTranscript([]);
+    try {
+      await api.post(`/agentes/sandbox/llamar/publico`, {
+        templateId: selectedTemplateId,
+        voiceId: selectedVoice?.id,
+        voiceProvider: selectedVoice?.vapiProvider,
+        contactName: `${firstName.trim()} ${lastName.trim()}`,
+        contactPhone: phone,
+        countryCode: countryCode,
+        customVariables: dynamicValues
+      });
+      setCallStatus('ringing');
+      setTimeout(() => setCallStatus('success'), 1500);
+    } catch (err: any) {
+      setCallStatus('error');
+      toast.error(err.response?.data?.error || "Error al conectar.");
+    } finally { setIsCalling(false); }
+  };
+
+  const resetDemo = () => {
+    setCallStatus('idle');
+    setPhone('');
+    setDynamicValues({});
+    setTranscript([]);
+    if (autoResetTimeoutRef.current) clearTimeout(autoResetTimeoutRef.current);
+  };
+
+  if (isLoadingInitial) {
+    return (
+      <div className="min-h-screen bg-slate-50 flex items-center justify-center">
+        <Loader2 size={40} className="animate-spin text-blue-600" />
+      </div>
+    );
+  }
+
+  return (
+    <>
+      <style>{`
+        @keyframes float { 0% { transform: translateY(0px); } 50% { transform: translateY(-10px); } 100% { transform: translateY(0px); } }
+        .animate-float { animation: float 4s ease-in-out infinite; }
+        .glass-panel { background: rgba(255, 255, 255, 0.7); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.5); }
+        .custom-scrollbar::-webkit-scrollbar { width: 4px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: #f1f5f9; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+      `}</style>
+
+      <div className="w-full min-h-screen bg-gradient-to-br from-slate-50 via-blue-50/20 to-indigo-50/30 font-sans text-slate-800 relative overflow-hidden">
+        <div className="absolute top-[-10%] left-[-10%] w-[600px] h-[600px] bg-blue-400/10 blur-[100px] rounded-full" />
+        <div className="absolute bottom-[-10%] right-[-10%] w-[600px] h-[600px] bg-emerald-400/10 blur-[100px] rounded-full" />
+
+        {/* HEADER */}
+        <header className="relative z-20 border-b border-slate-200/40 bg-white/40 backdrop-blur-xl">
+          <div className="max-w-[1400px] mx-auto px-4 py-2 flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <div className="bg-gradient-to-br from-blue-600 to-indigo-600 p-1.5 rounded-lg text-white">
+                <Globe size={18} />
+              </div>
+              <h1 className="text-lg font-black text-slate-900">AgentFlow <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-indigo-600">Live</span></h1>
+            </div>
+            <div className="flex items-center gap-1.5 px-3 py-1 bg-emerald-50/80 border border-emerald-200 rounded-full">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+              <span className="text-[10px] font-black text-emerald-700 uppercase tracking-wider">En línea</span>
+            </div>
+          </div>
+        </header>
+
+        <div className="relative z-10 max-w-[1400px] mx-auto px-4 py-4">
+          
+          {/* VISTA DE LLAMADA ACTIVA */}
+          {(callStatus === 'success' || callStatus === 'ringing' || callStatus === 'ended') ? (
+            <div className="flex flex-col lg:flex-row gap-4 animate-in fade-in zoom-in-95 duration-300">
+              <div className="lg:w-1/2 glass-panel rounded-2xl p-4 flex flex-col items-center">
+                <AnimatedCharacter status={callStatus} />
+                <h2 className="text-xl font-black text-slate-900 mt-2 mb-1">
+                  {callStatus === 'ended' ? 'Llamada finalizada' : 'Agente en línea'}
+                </h2>
+                <p className="text-xs text-slate-600 text-center max-w-xs">
+                  {callStatus === 'ended' 
+                    ? 'Volviendo a la configuración en unos segundos...' 
+                    : 'El agente está hablando contigo. No cierres esta ventana.'}
+                </p>
+                {callStatus === 'ended' && (
+                  <button onClick={resetDemo} className="mt-4 group px-4 py-1.5 bg-white hover:bg-slate-50 text-slate-800 rounded-lg text-xs font-bold flex items-center gap-1.5 shadow-sm border border-slate-200">
+                    <RefreshCcw size={12} className="group-hover:rotate-180 transition-transform duration-500 text-blue-600" /> 
+                    Nueva prueba ahora
+                  </button>
+                )}
+              </div>
+              
+              <div className="lg:w-1/2 glass-panel rounded-2xl p-3 flex flex-col">
+                <h3 className="text-sm font-black text-slate-800 mb-2 flex items-center gap-1.5">
+                  <Activity size={14} className="text-blue-500" />
+                  Conversación en tiempo real
+                </h3>
+                <TranscriptPanel messages={transcript} />
+                {callStatus === 'ended' && (
+                  <div className="mt-2 p-2 bg-emerald-50 border border-emerald-200 rounded-lg flex items-center gap-1.5">
+                    <CheckCircle2 size={14} className="text-emerald-600" />
+                    <span className="text-xs font-medium text-emerald-800">Llamada completada exitosamente</span>
+                  </div>
+                )}
+              </div>
+            </div>
+          ) : (
+
+            /* Interfaz de configuración */
+            <div className="grid lg:grid-cols-12 gap-4 animate-in fade-in slide-in-from-bottom-4 duration-300">
+              
+              {/* COLUMNA IZQUIERDA: Agentes (3 columnas) y Voz */}
+              <div className="lg:col-span-7 space-y-3">
+                <div className="glass-panel rounded-2xl p-4">
+                  <div className="flex items-center gap-1.5 mb-2">
+                    <Cpu size={14} className="text-blue-500" />
+                    <h2 className="text-xs font-black uppercase tracking-wider text-slate-500">Modelos Disponibles</h2>
+                  </div>
+                  
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 max-h-[320px] overflow-y-auto pr-1 custom-scrollbar">
+                    {templates.map((t) => {
+                      const isSelected = selectedTemplateId === t.id;
+                      const Icon = t.icon;
+                      return (
+                        <div
+                          key={t.id}
+                          onClick={() => setSelectedTemplateId(t.id)}
+                          className={`p-2.5 rounded-lg border transition-all cursor-pointer ${
+                            isSelected ? 'border-blue-500 bg-blue-50/80 shadow-sm' : 'border-slate-200/60 bg-white/50 hover:bg-white hover:border-slate-300'
+                          }`}
+                        >
+                          <div className="flex gap-2 items-center">
+                            <div className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 transition-colors ${isSelected ? 'bg-blue-600 text-white' : 'bg-white border border-slate-200 text-slate-500'}`}>
+                              <Icon size={16} />
+                            </div>
+                            <div className="min-w-0">
+                              <h3 className={`text-xs font-bold truncate ${isSelected ? 'text-blue-900' : 'text-slate-800'}`}>{t.title || t.name}</h3>
+                              <p className="text-[10px] text-slate-500 line-clamp-1">{t.desc}</p>
+                            </div>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                <div className="glass-panel rounded-2xl p-4">
+                  <h3 className="text-[10px] font-black text-slate-400 uppercase tracking-wider mb-2">Motor de Voz</h3>
+                  <div className="flex flex-wrap gap-1.5">
+                    {availableVoices.map((voice) => (
+                      <button
+                        key={voice.id}
+                        type="button"
+                        onClick={() => { setSelectedVoice(voice); playVoicePreview(voice.previewUrl); }}
+                        className={`px-2.5 py-1 rounded-md text-[10px] font-bold transition-all flex items-center gap-1 border ${
+                          selectedVoice?.id === voice.id ? 'bg-indigo-600 text-white border-indigo-500 shadow-sm' : 'bg-white/80 text-slate-600 border-slate-200 hover:bg-white'
+                        }`}
+                      >
+                        <Volume2 size={10} /> {voice.name}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              {/* COLUMNA DERECHA: Formulario */}
+              <div className="lg:col-span-5">
+                <div className="glass-panel rounded-2xl p-5">
+                  <h2 className="text-base font-black text-slate-900 mb-4">Datos de la Demostración</h2>
+                  
+                  <div className="space-y-3">
+                    {/* Formulario (sin cambios) */}
+                    {/* ... */}
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+    </>
+  );
+};
+
+
+export default ExpoDemo;

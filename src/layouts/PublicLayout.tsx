@@ -3,6 +3,7 @@ import { useLocation } from 'react-router-dom';
 import { PublicHeader } from './Header';
 import { PublicFooter } from './Footer';
 
+
 export const PublicLayout = ({ children }: { children: React.ReactNode }) => {
   
   const location = useLocation();
@@ -17,6 +18,7 @@ export const PublicLayout = ({ children }: { children: React.ReactNode }) => {
 
   return (
     <div className="min-h-screen bg-public-bg flex flex-col gap-y-12">
+    
       
       <PublicHeader />
       

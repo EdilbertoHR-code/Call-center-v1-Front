@@ -10,8 +10,7 @@ import {
    Clock,
    Volume2,
 } from "lucide-react";
-
-
+import { useNavigate } from "react-router-dom";
 import llamadaAudio from "../../assets/audio/merged-audio (1).mp3";
 
 
@@ -67,6 +66,7 @@ const HeroSection: React.FC = () => {
    const timerRef = useRef<number | null>(null);
    const sourceRef = useRef<MediaElementAudioSourceNode | null>(null);
    const audioContextRef = useRef<AudioContext | null>(null);
+   const navigate = useNavigate();
 
 
    useEffect(() => {
@@ -289,7 +289,10 @@ const HeroSection: React.FC = () => {
 
                   <div className="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start items-center mt-8">
                      {/* Botón Principal */}
-                     <button className="group relative px-8 py-4 bg-blue-600 hover:bg-blue-700 rounded-full text-white font-bold text-sm tracking-wide shadow-lg shadow-blue-600/30 transition-all flex items-center gap-2 transform hover:scale-105 active:scale-95 w-full sm:w-auto">
+                     <button
+                        onClick={() => navigate('/sign-in')} 
+                        className="group relative px-8 py-4 bg-blue-600 hover:bg-blue-700 rounded-full text-white font-bold text-sm tracking-wide shadow-lg shadow-blue-600/30 transition-all flex items-center gap-2 transform hover:scale-105 active:scale-95 w-full sm:w-auto"
+                     >
                         CREAR MI AGENTE GRATIS
                         <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
                      </button>

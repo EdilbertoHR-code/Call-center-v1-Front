@@ -69,9 +69,9 @@ const AgentFlowHome = () => {
       </section>
 
     
-     <section id="planes" className="bg-public-bg py-2 scroll-mt-32">
+     {/* <section id="planes" className="bg-public-bg py-2 scroll-mt-32">
         <PricingSection />
-      </section>
+      </section> */}
 
      
       <section className="py-2 bg-white border-t border-border">
